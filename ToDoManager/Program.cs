@@ -10,9 +10,13 @@ namespace ToDoManager
     internal class Program
     {
         
-
+        //static ToDoService service = new ToDoService(); 
         static void Main(string[] args)
         {
+           //ToDoService service = new ToDoService();
+
+            ToDoStorage storage = new ToDoStorage();
+            ToDoService service = new ToDoService(storage);
             while (true)
             {
                 Console.Clear();
@@ -31,10 +35,10 @@ namespace ToDoManager
                 {
                     switch (choice)
                     {
-                        case "1": { AddTodo(); break; }
-                        case "2": { ListAllTodos(); break; }
-                        case "3": { CompleteTodo(); break; }
-                        case "4": { DeleteTodo(); break; }
+                        case "1": { AddTodo(service); break; }
+                        case "2": { ListAllTodos(service); break; }
+                        case "3": { CompleteTodo(service); break; }
+                        case "4": { DeleteTodo(service); break; }
                         case "x": { Console.WriteLine("Край на програмата"); Console.ReadLine(); return; }
                         default: { Console.WriteLine("Невалиден избор."); break; }
                     }
@@ -56,12 +60,12 @@ namespace ToDoManager
             }
         }
 
-        private static void DeleteTodo()
+        private static void DeleteTodo(ToDoService service)
         {
             Console.Clear();
             Console.WriteLine();
             Console.WriteLine("=====  Изтрий задача =======\n");
-            ListAllTodos();
+            ListAllTodos(service);
 
             Console.Write("Избери Id: ");
             int id;
@@ -71,19 +75,17 @@ namespace ToDoManager
                 Console.Write("Избери Id: ");
             }
 
-            TodoItem deleteTask = FindById(id);
-
-            tasks.Remove(deleteTask);
+            service.Delete(id);
             Console.WriteLine("Задачата е изтрита.");
 
         }
 
-        private static void CompleteTodo()
+        private static void CompleteTodo(ToDoService service)
         {
             Console.Clear();
             Console.WriteLine();
             Console.WriteLine("=====  Маркирай задача като завършена =======\n");
-            ListAllTodos();
+            ListAllTodos(service);
 
             Console.Write("Избери Id: ");
             int id;
@@ -93,24 +95,25 @@ namespace ToDoManager
                 Console.Write("Избери Id: ");
             }
 
+            service.Competed(id);
             Console.WriteLine("Задачата е завършена.");
 
 
         }
 
-        private static void ListAllTodos()
+        private static void ListAllTodos(ToDoService service)
         {
             Console.Clear();
             Console.WriteLine();
             Console.WriteLine("===== Всички задачи  =======");
-
-            if (tasks.Count == 0)
+            var todos = service.GetAll();
+            if (todos.Count == 0)
             {
                 Console.WriteLine("Няма въведени задачи");
             }
             else
             {
-                foreach (TodoItem todoItem in tasks)
+                foreach (TodoItem todoItem in todos)
                 {
                     Console.WriteLine($"{todoItem}");
                 }
@@ -119,7 +122,7 @@ namespace ToDoManager
 
         
 
-        private static void AddTodo()
+        private static void AddTodo(ToDoService service)
         {
             Console.Clear();
             Console.WriteLine();
@@ -139,7 +142,7 @@ namespace ToDoManager
                 Console.Write("Краен срок: ");
             }
 
-            
+            service.Add(title, description, dueDate);
             Console.WriteLine("Задачата е добавена.");
 
         }
