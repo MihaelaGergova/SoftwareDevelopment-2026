@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -8,104 +9,148 @@ namespace StudentsREgistration
 {
     internal class Program
     {
-        static void Main(string[] args)
+        private static int nextId = 1;
+
+        static void Main()
         {
-            Console.WriteLine("===Регистрация на ученик===");
-            Console.Write("Име:");
-            string name = Console.ReadLine();
+            Student student = null;
 
-            //zadacha1
-            Console.Write("\nВъзраст:");
-
-            if (int.TryParse(Console.ReadLine(), out int age))
-            { 
-                Console.WriteLine($"Възраст: {age}"); 
-            } 
-
-            else 
-            { 
-                Console.WriteLine("Невалидни данни.");
-            }
-
-            //zadacha2
-            Console.Write("\nКлас:");
-
-            if (byte.TryParse(Console.ReadLine(), out byte grade) && grade >= 1 && grade <=12)
+            while (student == null)
             {
-                Console.WriteLine($"Клас: {grade}");
+                try
+                {
+                    Console.Write("Име: ");
+                    string name = Console.ReadLine();
+                    student = new Student(nextId, name);
+                    nextId++;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Грешка: " + ex.Message);
+                }
             }
 
-            else
-            {
-                Console.WriteLine("Невалидни данни.");
-            }
-
-            //zadacha3
-            Console.Write("\nСреден успех:");
-
-            if (double.TryParse(Console.ReadLine(), out double AverageGrades))
-            {
-                Console.WriteLine($"Среден успех: {AverageGrades}");
-            }
-
-            else
-            {
-                Console.WriteLine("Невалидни данни.");
-            }
-
-            //zadacha4
-            Console.Write("\nТакса:");
-
-            if (decimal.TryParse(Console.ReadLine(), out decimal tax))
-            {
-                Console.WriteLine($"Такса: {tax}");
-            }
-
-            else
-            {
-                Console.WriteLine("Невалидни данни.");
-            }
-
-            //zadacha5
-            Console.Write("\nСтипендия:");
-
-            if (bool.TryParse(Console.ReadLine(), out bool money))
-            {
-                Console.WriteLine($"Стипендия: {money}");
-            }
-
-            else
-            {
-                Console.WriteLine("Невалидни данни.");
-            }
-
-            //zadacha6
-            Console.Write("\nПаралелка:");
-
-            if (char.TryParse(Console.ReadLine(), out char group))
-            {
-                Console.WriteLine($"Паралелка: {group}");
-            }
-
-            else
-            {
-                Console.WriteLine("Невалидни данни.");
-            }
-
-            //zadacha7-8
             while (true)
             {
-                Console.Write("Дата на раждане: ");
-
-                if (DateTime.TryParse(Console.ReadLine(), out DateTime BirthDate))
+                try
                 {
+                    Console.Write("Възраст: ");
+                    student.Age = int.Parse(Console.ReadLine());
                     break;
                 }
-
-                Console.WriteLine("Невалидна дата. Опитайте отново.");
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Грешка: " + ex.Message);
+                }
             }
 
+            while (true)
+            {
+                try
+                {
+                    Console.Write("Клас: ");
+                    student.Grade = int.Parse(Console.ReadLine());
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Грешка: " + ex.Message);
+                }
+            }
 
+            while (true)
+            {
+                try
+                {
+                    Console.Write("Среден успех: ");
+                    string text = Console.ReadLine().Replace(',', '.');
+                    student.AverageScore = double.Parse(text, CultureInfo.InvariantCulture);
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Грешка: " + ex.Message);
+                }
+            }
+
+            while (true)
+            {
+                try
+                {
+                    Console.Write("Такса: ");
+                    string text = Console.ReadLine().Replace(',', '.');
+                    student.Fee = decimal.Parse(text, CultureInfo.InvariantCulture);
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Грешка: " + ex.Message);
+                }
+            }
+
+            while (true)
+            {
+                try
+                {
+                    Console.Write("Стипендия (да/не): ");
+                    string text = Console.ReadLine().Trim().ToLower();
+                    if (text == "да")
+                    {
+                        student.HasScholarship = true;
+                        break;
+                    }
+                    if (text == "не")
+                    {
+                        student.HasScholarship = false;
+                        break;
+                    }
+                    throw new ArgumentException("Въведете да/не.");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Грешка: " + ex.Message);
+                }
+            }
+
+            while (true)
+            {
+                try
+                {
+                    Console.Write("Паралелка: ");
+                    string text = Console.ReadLine();
+                    if (string.IsNullOrEmpty(text) || text.Length != 1)
+                    {
+                        throw new ArgumentException("Въведете една буква.");
+                    }
+                    student.ClassLetter = text[0];
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Грешка: " + ex.Message);
+                }
+            }
+
+            while (true)
+            {
+                try
+                {
+                    Console.Write("Дата на раждане (dd.MM.yyyy): ");
+                    student.BirthDate = DateTime.ParseExact(
+                        Console.ReadLine(),
+                        "dd.MM.yyyy",
+                        CultureInfo.InvariantCulture
+                    );
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Грешка: " + ex.Message);
+                }
+            }
+
+            Console.WriteLine();
+            student.PrintInfo();
         }
     }
 }
