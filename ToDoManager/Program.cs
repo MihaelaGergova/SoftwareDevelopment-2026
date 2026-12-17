@@ -4,32 +4,21 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using ToDoManager;
 
 namespace ToDoManager
 {
     internal class Program
     {
-        
-        //static ToDoService service = new ToDoService(); 
         static void Main(string[] args)
         {
-           //ToDoService service = new ToDoService();
 
-            ToDoStorage storage = new ToDoStorage();
-            ToDoService service = new ToDoService(storage);
+            FileStorage fileStorage = new FileStorage("todos.json");
+            ToDoService service = new ToDoService(fileStorage);
+
             while (true)
             {
-                Console.Clear();
-                Console.WriteLine();
-                Console.WriteLine("======= TODO MANAGER ========");
-                Console.WriteLine("1. Добави задача");
-                Console.WriteLine("2. Покажи задачи");
-                Console.WriteLine("3. Маркирай задача като изпълнена");
-                Console.WriteLine("4. Изтрий задача");
-                Console.WriteLine("x. Изход");
-
-                Console.WriteLine();
-                Console.Write("Избор: ");
+                Menu();
                 string choice = Console.ReadLine();
                 try
                 {
@@ -59,54 +48,14 @@ namespace ToDoManager
                 Console.ReadLine();
             }
         }
-
-        private static void DeleteTodo(ToDoService service)
-        {
-            Console.Clear();
-            Console.WriteLine();
-            Console.WriteLine("=====  Изтрий задача =======\n");
-            ListAllTodos(service);
-
-            Console.Write("Избери Id: ");
-            int id;
-            while (!int.TryParse(Console.ReadLine(), out id))
-            {
-                Console.WriteLine("Невалидно id.");
-                Console.Write("Избери Id: ");
-            }
-
-            service.Delete(id);
-            Console.WriteLine("Задачата е изтрита.");
-
-        }
-
-        private static void CompleteTodo(ToDoService service)
-        {
-            Console.Clear();
-            Console.WriteLine();
-            Console.WriteLine("=====  Маркирай задача като завършена =======\n");
-            ListAllTodos(service);
-
-            Console.Write("Избери Id: ");
-            int id;
-            while (!int.TryParse(Console.ReadLine(), out id))
-            {
-                Console.WriteLine("Невалидно id.");
-                Console.Write("Избери Id: ");
-            }
-
-            service.Competed(id);
-            Console.WriteLine("Задачата е завършена.");
-
-
-        }
-
         private static void ListAllTodos(ToDoService service)
         {
             Console.Clear();
             Console.WriteLine();
             Console.WriteLine("===== Всички задачи  =======");
+
             var todos = service.GetAll();
+
             if (todos.Count == 0)
             {
                 Console.WriteLine("Няма въведени задачи");
@@ -119,8 +68,6 @@ namespace ToDoManager
                 }
             }
         }
-
-        
 
         private static void AddTodo(ToDoService service)
         {
@@ -143,9 +90,67 @@ namespace ToDoManager
             }
 
             service.Add(title, description, dueDate);
+            service.GetAll();
+
             Console.WriteLine("Задачата е добавена.");
 
         }
+
+        private static void DeleteTodo(ToDoService service)
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("=====  Изтрий задача =======\n");
+            ListAllTodos(service);
+
+            Console.Write("Избери Id: ");
+            int id;
+            while (!int.TryParse(Console.ReadLine(), out id))
+            {
+                Console.WriteLine("Невалидно id.");
+                Console.Write("Избери Id: ");
+            }
+
+            service.Delete(id);
+
+            Console.WriteLine("Задачата е изтрита.");
+
+        }
+
+        private static void CompleteTodo(ToDoService service)
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("=====  Маркирай задача като завършена =======\n");
+            ListAllTodos(service);
+
+            Console.Write("Избери Id: ");
+            int id;
+            while (!int.TryParse(Console.ReadLine(), out id))
+            {
+                Console.WriteLine("Невалидно id.");
+                Console.Write("Избери Id: ");
+            }
+
+            service.Complete(id);
+
+            Console.WriteLine("Задачата е завършена.");
+
+        }
+        static void Menu()
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("======= TODO MANAGER ========");
+            Console.WriteLine("1. Добави задача");
+            Console.WriteLine("2. Покажи задачи");
+            Console.WriteLine("3. Маркирай задача като изпълнена");
+            Console.WriteLine("4. Изтрий задача");
+            Console.WriteLine("x. Изход");
+
+            Console.WriteLine();
+            Console.Write("Избор: ");
+        }
+
     }
 }
-

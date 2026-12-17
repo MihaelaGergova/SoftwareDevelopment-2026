@@ -8,49 +8,54 @@ namespace ToDoManager
 {
     internal class ToDoService
     {
-       private readonly ToDoStorage storage;
+        private readonly ToDoStorage storage;
+        private readonly FileStorage fileStorage;
 
-        public ToDoService(ToDoStorage storage)
+        public ToDoService(FileStorage file)
         {
-            this.storage = storage;
+            fileStorage = file;
+            storage = fileStorage.Load();
         }
 
         public IReadOnlyList<TodoItem> GetAll()
         {
-            return storage.Todos;
+            return storage.Todos.AsReadOnly();
+        }
+
+
+        public void Add(string title, string description, DateTime dueDate)
+        {
+            TodoItem todo = new TodoItem(storage.NextId, title, description, dueDate);
+
+            storage.Todos.Add(todo);
+            storage.NextId++;
+
+            fileStorage.Save(storage);
         }
 
         public TodoItem FindById(int id)
         {
-            foreach (TodoItem todoItem in storage.Todos)
+            foreach (TodoItem todo in storage.Todos)
             {
-                if (todoItem.Id == id)
+                if (todo.Id == id)
                 {
-                   return todoItem;
+                    return todo;
                 }
-
             }
-            
+
             return null;
         }
 
-        public void Add(string title, string description, DateTime dueDate)
-        {
-            TodoItem todoItem = new TodoItem(storage.NextId, title, description, dueDate);
-            storage.Todos.Add(todoItem);
-            storage.NextId++;
-        }
-
-        public void Competed(int id)
+        public void Complete(int id)
         {
             TodoItem todo = FindById(id);
 
             if (todo == null)
-            {
-                throw new ArgumentException("Няма задача с такова ID.");
-            }
+                throw new ArgumentException("Няма задача с такова ID");
 
             todo.Completed();
+
+            fileStorage.Save(storage);
         }
 
         public void Delete(int id)
@@ -58,11 +63,11 @@ namespace ToDoManager
             TodoItem todo = FindById(id);
 
             if (todo == null)
-            {
-                throw new ArgumentException("Няма задача с такова ID.");
-            }
+                throw new ArgumentException("Няма задача с такова ID");
 
             storage.Todos.Remove(todo);
+            fileStorage.Save(storage);
+
         }
     }
 }

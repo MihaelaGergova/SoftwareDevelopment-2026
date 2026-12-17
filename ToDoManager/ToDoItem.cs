@@ -2,14 +2,17 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+
+
 
 namespace ToDoManager
 {
-    internal class TodoItem
+
+    public class TodoItem
     {
         private string title;
-        private DateTime dueDate;
         private bool isCompleted;
 
         public int Id { get; private set; }
@@ -21,27 +24,15 @@ namespace ToDoManager
             }
             set
             {
-                if (string.IsNullOrWhiteSpace(value))
-                    throw new ArgumentException("Заглавието е задължително");
+                if (string.IsNullOrWhiteSpace(value) || value.Trim().Length < 3)
+                    throw new ArgumentException("Заглавието е задължително и трябва да е повече от 2 символа");
 
                 title = value;
             }
         }
         public string Description { get; set; }
-        public DateTime DueDate
-        {
-            get
-            {
-                return dueDate;
-            }
-            set
-            {
-                if (value < DateTime.Today)
-                    throw new ArgumentException("Крайната дата не трябва да е в миналото");
+        public DateTime DueDate { get; set; }
 
-                dueDate = value;
-            }
-        }
         public bool IsCompleted
         {
             get
@@ -54,10 +45,27 @@ namespace ToDoManager
             }
         }
 
+        [JsonConstructor]
+        public TodoItem(int id, string title, string description, DateTime dueDate, bool isCompleted)
+        {
+            if (id <= 0)
+                throw new ArgumentOutOfRangeException(nameof(id), "Id трябва да е положително число");
+
+            Id = id;
+            Title = title;
+            Description = description;
+            DueDate = dueDate;
+            IsCompleted = isCompleted;
+
+        }
+
         public TodoItem(int id, string title, string description, DateTime dueDate)
         {
             if (id <= 0)
                 throw new ArgumentOutOfRangeException(nameof(id), "Id трябва да е положително число");
+
+            if (dueDate.Date < DateTime.Today)
+                throw new ArgumentException("Крайната дата не трябва да е в миналото");
 
             Id = id;
             Title = title;
@@ -83,6 +91,5 @@ namespace ToDoManager
             return $"{Id}. {Title} | {Description} | {DueDate:d} | {status}";
         }
     }
-
 }
 
